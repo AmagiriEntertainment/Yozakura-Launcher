@@ -1,7 +1,7 @@
 # 🌸 Yozakura Launcher
 
 <p align="center">
-  <img src="public/yozakura-wordmark.png" alt="Yozakura Launcher" width="700">
+  <img src="public/assets/yozakura-wordmark.png" alt="Yozakura Launcher" width="700">
 </p>
 
 <p align="center">
@@ -113,7 +113,7 @@ Special thanks to all contributors, open-source developers, and everyone support
 ---
 
 <p align="center">
-  <img src="public/title-flower.png" alt="Yozakura Sakura Emblem" width="130">
+  <img src="public/assets/yozakura-flower.png" alt="Yozakura Sakura Emblem" width="130">
   <br>
   **YOZAKURA LAUNCHER**
   <br>
