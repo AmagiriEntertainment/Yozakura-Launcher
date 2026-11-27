@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://yozakura.amagirientertainment.my.id/sitemap.xml

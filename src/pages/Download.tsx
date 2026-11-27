@@ -1,0 +1,28 @@
+import { useEffect, useMemo, useState } from 'react'
+import ReactMarkdown from 'react-markdown'
+import { AlertCircle, ArrowDownToLine, ArrowUpRight, Clock3, ExternalLink, FileDown, Github, LoaderCircle, Package, RefreshCw, ShieldCheck } from 'lucide-react'
+import { API, REPO_URL, formatBytes, formatDate, githubFetch } from '../lib/github'
+import { PageHeading } from '../components/Layout'
+
+type Asset = { id:number; name:string; size:number; browser_download_url:string; content_type:string; download_count:number }
+type Release = { tag_name:string; name:string; body:string; published_at:string; html_url:string; assets:Asset[]; prerelease:boolean }
+function archLabel(name:string) { const n=name.toLowerCase(); if (/arm64|aarch64/.test(n)) return 'Windows · ARM64'; if (/x64|x86_64|win64|amd64/.test(n)) return 'Windows · x64'; if (/x86|win32|ia32/.test(n)) return 'Windows · x86'; return 'Windows installer' }
+export default function Download() {
+ const [release,setRelease]=useState<Release|null>(null), [loading,setLoading]=useState(true), [error,setError]=useState(''), [selected,setSelected]=useState<number|null>(null)
+ const load=()=>{setLoading(true);setError('');githubFetch<Release>(`${API}/releases/latest`).then(r=>{setRelease(r);setSelected(null)}).catch(e=>setError(e instanceof Error?e.message:'Unable to load release information.')).finally(()=>setLoading(false))}
+ useEffect(()=>{load()},[])
+ const installers=useMemo(()=>release?.assets.filter(a=>a.name.toLowerCase().endsWith('.exe'))??[],[release])
+ const current=installers.find(a=>a.id===selected)??installers[0]
+ return <div className="inner-page"><PageHeading eyebrow="DOWNLOAD CENTER" title="Your next world awaits." description="Find the latest Yozakura Launcher release, review what's new, and choose the Windows installer that fits your device."/>
+  <section className="release-panel"><div className="release-panel-top"><div><span className="status-label"><span className="pulse-dot"/> LATEST STABLE RELEASE</span><h2>{loading?'Checking for updates…':release?.name||release?.tag_name||'Release unavailable'}</h2>{release&&<p className="release-tag">{release.tag_name} <span>·</span> Published {formatDate(release.published_at)}</p>}</div><div className="release-icon"><Package size={27}/></div></div>
+   {loading&&<div className="state-box"><LoaderCircle className="spin"/> Fetching release details from GitHub…</div>}
+   {!loading&&error&&<div className="state-box state-error"><AlertCircle/><div><strong>We couldn't load the latest release.</strong><p>{error}</p><button className="inline-button" onClick={load}><RefreshCw size={14}/> Try again</button></div></div>}
+   {!loading&&release&&<><div className="release-divider"/><div className="asset-area"><div className="asset-heading"><div><span className="eyebrow-small">WINDOWS INSTALLER</span><h3>Choose your download</h3></div><span className="asset-count">{installers.length} {installers.length===1?'installer':'installers'} found</span></div>
+    {installers.length===0?<div className="state-box"><AlertCircle/><div><strong>No Windows .exe installer found in this release.</strong><p>Check the release assets on GitHub for other available packages.</p><a className="inline-link" href={release.html_url} target="_blank" rel="noreferrer">View release assets <ArrowUpRight size={14}/></a></div></div>:<><div className="asset-list">{installers.map(asset=><button key={asset.id} className={`asset-option ${current?.id===asset.id?'asset-selected':''}`} onClick={()=>setSelected(asset.id)}><span className="radio-dot"/><span className="asset-info"><strong>{archLabel(asset.name)}</strong><small>{asset.name}</small></span><span className="asset-size">{formatBytes(asset.size)}</span></button>)}</div><a className="button button-primary download-button" href={current?.browser_download_url} target="_blank" rel="noreferrer" download><ArrowDownToLine size={17}/> Download {current?archLabel(current.name):'installer'} <ArrowUpRight size={15}/></a><p className="download-footnote"><ShieldCheck size={13}/> Direct download from GitHub Releases · {current?.name}</p></>}
+    {release.assets.filter(asset=>!asset.name.toLowerCase().endsWith('.exe')).length>0&&<div className="other-assets"><div className="eyebrow-small">OTHER RELEASE ASSETS</div>{release.assets.filter(asset=>!asset.name.toLowerCase().endsWith('.exe')).map(asset=><a className="other-asset" key={asset.id} href={asset.browser_download_url}><span><FileDown size={14}/>{asset.name}</span><small>{formatBytes(asset.size)}</small><ArrowUpRight size={13}/></a>)}</div>}
+   </div><div className="release-bottom"><a href={release.html_url} target="_blank" rel="noreferrer"><Github size={15}/> View release notes on GitHub <ArrowUpRight size={13}/></a><a href={`${REPO_URL}/releases`} target="_blank" rel="noreferrer">All previous releases <ArrowUpRight size={13}/></a></div></>}
+  </section>
+  {release&&<section className="changelog"><div className="section-kicker">WHAT'S NEW</div><div className="changelog-title"><h2>Release notes</h2><span><Clock3 size={13}/> {formatDate(release.published_at)}</span></div><div className="markdown-body">{release.body?.trim()?<ReactMarkdown>{release.body}</ReactMarkdown>:<p>No release notes were provided for this version.</p>}</div></section>}
+  <div className="download-help"><div className="help-icon"><ShieldCheck/></div><div><strong>Always download from the official source.</strong><p>Yozakura releases are hosted by the official Amagiri Entertainment GitHub repository. If you have trouble, check the release page for alternate assets.</p></div><a href={`${REPO_URL}/releases`} target="_blank" rel="noreferrer">GitHub Releases <ExternalLink size={14}/></a></div>
+ </div>
+}
