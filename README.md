@@ -1,7 +1,7 @@
 # 🌸 Yozakura Launcher
 
 <p align="center">
-  <img src="public/wordmark-1.png" alt="Yozakura Launcher" width="700">
+  <img src="public/yozakura-wordmark.png" alt="Yozakura Launcher" width="700">
 </p>
 
 <p align="center">
